@@ -1,0 +1,777 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>120+ → 130+ km/h | Home Bowling Speed & Back-Safety Plan</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Inter Font -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+          },
+          colors: {
+            slate: {
+              950: '#0a0f18',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      background-color: #0b1120;
+      color: #f8fafc;
+      -webkit-tap-highlight-color: transparent;
+    }
+    /* Custom scrollbar for horizontal day tabs on mobile */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    /* Smooth checkbox tick animation */
+    .exercise-row input:checked ~ .exercise-content .exercise-title {
+      text-decoration: line-through;
+      color: #64748b;
+    }
+    .exercise-row input:checked ~ .exercise-content .exercise-detail {
+      color: #475569;
+    }
+    .exercise-row input:checked ~ .check-box {
+      background-color: #10b981;
+      border-color: #10b981;
+    }
+    .exercise-row input:checked ~ .check-box svg {
+      opacity: 1;
+      transform: scale(1);
+    }
+  </style>
+</head>
+<body class="font-sans antialiased min-h-screen pb-24 selection:bg-emerald-500/30 selection:text-emerald-200">
+
+  <!-- Main Container -->
+  <div class="max-w-4xl mx-auto px-4 sm:px-6 pt-6 sm:pt-10">
+
+    <!-- Header Card -->
+    <header class="bg-slate-900/90 border border-slate-800 rounded-2xl p-5 sm:p-7 shadow-xl backdrop-blur-sm mb-6">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div>
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 text-xs font-semibold tracking-wide uppercase mb-3">
+            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+            4-Week Progression Plan
+          </div>
+          <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-white">
+            120+ <span class="text-emerald-400">→</span> 130+ km/h
+          </h1>
+          <p class="text-slate-400 text-sm sm:text-base mt-1">
+            Home Bowling Speed &amp; Back-Safety Plan · Integrated with <span class="text-slate-200 font-medium">Push / Pull / Legs + Calisthenics/Arms</span>
+          </p>
+        </div>
+
+        <!-- Reset Button -->
+        <div class="flex items-center gap-2 self-start sm:self-center">
+          <button
+            id="resetWeekBtn"
+            type="button"
+            class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-95 text-slate-300 hover:text-white border border-slate-700 text-xs sm:text-sm font-medium transition-all"
+            title="Uncheck all exercises for the week"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+            </svg>
+            Reset Week
+          </button>
+        </div>
+      </div>
+
+      <!-- Progress Bar -->
+      <div class="mt-6 pt-5 border-t border-slate-800/80">
+        <div class="flex items-center justify-between text-xs sm:text-sm mb-2">
+          <span class="text-slate-400 font-medium">Weekly Completion</span>
+          <span id="progressText" class="text-emerald-400 font-bold tabular-nums">0 / 0 exercises (0%)</span>
+        </div>
+        <div class="w-full h-3 bg-slate-950 rounded-full overflow-hidden border border-slate-800">
+          <div
+            id="progressBar"
+            class="h-full bg-gradient-to-r from-emerald-500 to-teal-400 rounded-full transition-all duration-300 ease-out"
+            style="width: 0%"
+          ></div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Controls Row: Week Toggle + Compact Rest Timer -->
+    <div class="grid grid-cols-1 md:grid-cols-12 gap-4 mb-6">
+      <!-- Week Toggle -->
+      <div class="md:col-span-7 bg-slate-900/90 border border-slate-800 rounded-2xl p-2 flex items-center gap-2 shadow-lg">
+        <button
+          id="week12Btn"
+          type="button"
+          class="flex-1 py-2.5 px-3 sm:px-4 rounded-xl text-xs sm:text-sm font-semibold transition-all text-center"
+        >
+          Week 1–2 <span class="hidden sm:inline font-normal opacity-80">(Foundation)</span>
+        </button>
+        <button
+          id="week34Btn"
+          type="button"
+          class="flex-1 py-2.5 px-3 sm:px-4 rounded-xl text-xs sm:text-sm font-semibold transition-all text-center"
+        >
+          Week 3–4 <span class="hidden sm:inline font-normal opacity-80">(Peak Output)</span>
+        </button>
+      </div>
+
+      <!-- Built-in Rest Timer -->
+      <div class="md:col-span-5 bg-slate-900/90 border border-slate-800 rounded-2xl p-3 flex items-center justify-between gap-3 shadow-lg">
+        <div class="flex items-center gap-2.5 pl-1">
+          <div class="w-8 h-8 rounded-lg bg-amber-500/10 border border-amber-500/20 flex items-center justify-center text-amber-400">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+          </div>
+          <div>
+            <div class="text-[10px] uppercase tracking-wider text-slate-500 font-semibold leading-none">Rest Timer</div>
+            <div id="timerDisplay" class="text-lg font-bold text-white tabular-nums leading-tight">00:00</div>
+          </div>
+        </div>
+        <div class="flex items-center gap-1.5">
+          <button type="button" data-seconds="30" class="timer-btn px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-amber-500 hover:text-slate-950 text-slate-200 text-xs font-semibold transition-colors">30s</button>
+          <button type="button" data-seconds="60" class="timer-btn px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-amber-500 hover:text-slate-950 text-slate-200 text-xs font-semibold transition-colors">60s</button>
+          <button type="button" data-seconds="90" class="timer-btn px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-amber-500 hover:text-slate-950 text-slate-200 text-xs font-semibold transition-colors">90s</button>
+          <button id="timerStopBtn" type="button" class="hidden px-2.5 py-1.5 rounded-lg bg-rose-500/20 hover:bg-rose-500/30 text-rose-300 text-xs font-semibold transition-colors" title="Stop timer">✕</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Progression Banner -->
+    <div id="progressionBanner" class="mb-6 rounded-xl px-4 py-3 text-xs sm:text-sm flex items-start gap-3 border transition-colors">
+      <!-- Populated dynamically by JS -->
+    </div>
+
+    <!-- Day Tabs (Scrollable on Mobile) -->
+    <nav class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-2 mb-5" id="dayTabs" aria-label="Workout Days">
+      <!-- Populated dynamically by JS -->
+    </nav>
+
+    <!-- Active Day Card Container -->
+    <main id="dayContent" class="bg-slate-900/90 border border-slate-800 rounded-2xl shadow-xl overflow-hidden mb-6">
+      <!-- Populated dynamically by JS -->
+    </main>
+
+    <!-- Collapsible Guardrails Card -->
+    <section class="bg-slate-900/90 border border-slate-800 rounded-2xl shadow-xl overflow-hidden">
+      <button
+        id="guardrailsToggle"
+        type="button"
+        class="w-full px-5 sm:px-6 py-4 flex items-center justify-between text-left hover:bg-slate-800/40 transition-colors"
+        aria-expanded="true"
+      >
+        <div class="flex items-center gap-3">
+          <div class="w-9 h-9 rounded-xl bg-amber-500/10 border border-amber-500/20 flex items-center justify-center text-amber-400 shrink-0">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+            </svg>
+          </div>
+          <div>
+            <h2 class="text-sm sm:text-base font-bold text-white">Order of Operations &amp; Back-Safety Guardrails</h2>
+            <p class="text-xs text-slate-400">Read before max-effort jumps, sprints, or shadow bowling</p>
+          </div>
+        </div>
+        <svg id="guardrailsChevron" class="w-5 h-5 text-slate-400 transition-transform duration-200 rotate-180 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+        </svg>
+      </button>
+
+      <div id="guardrailsBody" class="px-5 sm:px-6 pb-6 pt-2 border-t border-slate-800/80 space-y-4">
+        <!-- Order of Operations -->
+        <div>
+          <h3 class="text-xs font-semibold uppercase tracking-wider text-emerald-400 mb-2">Session Order of Operations</h3>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
+            <div class="bg-slate-950/70 border border-slate-800 rounded-xl p-3">
+              <div class="text-emerald-400 font-bold mb-0.5">1. Warm-Up</div>
+              <div class="text-slate-300">8–10 min mobility &amp; band activation</div>
+            </div>
+            <div class="bg-slate-950/70 border border-slate-800 rounded-xl p-3">
+              <div class="text-emerald-400 font-bold mb-0.5">2. Explosive / Bowl</div>
+              <div class="text-slate-300">15–20 min jumps, sprints or shadow</div>
+            </div>
+            <div class="bg-slate-950/70 border border-slate-800 rounded-xl p-3">
+              <div class="text-emerald-400 font-bold mb-0.5">3. Main Lift</div>
+              <div class="text-slate-300">Normal PPL or calisthenics work</div>
+            </div>
+            <div class="bg-slate-950/70 border border-slate-800 rounded-xl p-3">
+              <div class="text-emerald-400 font-bold mb-0.5">4. Cool-Down</div>
+              <div class="text-slate-300">5 min core bracing &amp; breathing</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Safety Rules -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs sm:text-sm">
+          <div class="bg-slate-950/70 border border-slate-800 rounded-xl p-4">
+            <div class="font-semibold text-white mb-1 flex items-center gap-2">
+              <span class="w-2 h-2 rounded-full bg-amber-400"></span>
+              Avoid the "Mixed Action"
+            </div>
+            <p class="text-slate-400 leading-relaxed">
+              At back-foot landing, keep your <span class="text-slate-200 font-medium">hips and shoulders aligned</span> (both side-on or both front-on). Do not let hips land front-on while twisting shoulders side-on.
+            </p>
+          </div>
+          <div class="bg-rose-950/20 border border-rose-500/20 rounded-xl p-4">
+            <div class="font-semibold text-rose-300 mb-1 flex items-center gap-2">
+              <span class="w-2 h-2 rounded-full bg-rose-400"></span>
+              Sharp One-Sided Pinch = Stop
+            </div>
+            <p class="text-slate-300/90 leading-relaxed">
+              Dull muscular fatigue is normal. If you feel a <span class="text-white font-medium">sharp, localized pinch on one side</span> of your lower back when arching or landing, stop immediately and rest <span class="text-white font-medium">48–72 hours</span>.
+            </p>
+          </div>
+        </div>
+
+        <p class="text-xs text-slate-500">
+          Rest Timer Tip: Use <span class="text-slate-300 font-medium">30s</span> between max-effort shadow balls, and <span class="text-slate-300 font-medium">60–90s</span> between Broad Jumps, Depth Drops, and 15m sprints so every rep is explosive.
+        </p>
+      </div>
+    </section>
+
+  </div>
+
+  <script>
+    // =========================================================================
+    // Plan Data Definition
+    // =========================================================================
+    const PLAN_DAYS = [
+      {
+        id: 'armor',
+        tabLabel: 'Daily Armor',
+        shortSub: '10 min',
+        title: 'Daily Armor (Pre-Session & Off-Days)',
+        subtitle: '10 minutes · Thoracic mobility, rotator cuff care & lumbar spine bracing',
+        badge: 'Do Daily',
+        badgeColor: 'emerald',
+        note: 'Run this before bowling/lifting days and as a standalone reset on rest days.',
+        sections: [
+          {
+            heading: 'Mobility & Activation (10 min)',
+            tag: 'Spine & Shoulder Care',
+            exercises: [
+              { id: 'armor-1', name: '90/90 Thoracic Rotations', detail: '2 × 8 reps / side · Keep knees stacked, rotate mid-back smoothly' },
+              { id: 'armor-2', name: 'Cat-Cow + Child’s Pose Breathing', detail: '2 mins · Reset spinal stiffness with slow nasal exhales' },
+              { id: 'armor-3', name: 'McGill Big 3 — Bird-Dogs', detail: '2 × 6 slow reps / side · 5s hold at top, completely flat lower back' },
+              { id: 'armor-4', name: 'McGill Big 3 — Side Planks', detail: '2 × 25s / side · Anti-lateral-flexion armor for release' },
+              { id: 'armor-5', name: 'McGill Big 3 — Deadbugs', detail: '2 × 10 reps / side · Press lower back firmly into the floor' },
+              { id: 'armor-6', name: 'Band Pull-Aparts & External Rotations', detail: '2 × 15 reps each · Protects right deltoid & rotator cuff' },
+            ]
+          }
+        ]
+      },
+      {
+        id: 'day1',
+        tabLabel: 'Day 1: Push',
+        shortSub: 'Upper Push',
+        title: 'Day 1: Push + Explosive Upper Block',
+        subtitle: 'Bench press, overhead press, weighted dips/push-ups',
+        badge: 'No Shadow Bowling',
+        badgeColor: 'amber',
+        note: 'Watch right deltoid mobility today. Swap 1–2 heavy overhead sets for lighter dumbbells if your shoulder feels tight.',
+        sections: [
+          {
+            heading: 'Pre-Workout Bowling Block (15 min)',
+            tag: 'Do First (Fresh CNS)',
+            exercises: [
+              { id: 'd1-p1', name: 'Band Pull-Aparts & External Rotations', detail: '2 × 15 reps each · Warm up shoulder stabilizers' },
+              { id: 'd1-p2', name: 'Explosive Push-Ups', detail: '4 × 6 reps · Max speed off floor, full rest (60s) before heavy pressing' },
+            ]
+          },
+          {
+            heading: 'Main Workout (Push)',
+            tag: 'Normal Training',
+            exercises: [
+              { id: 'd1-m1', name: 'Bench Press', detail: 'Normal working sets · Controlled eccentric, crisp drive' },
+              { id: 'd1-m2', name: 'Overhead Press', detail: 'Normal working sets · Keep ribs down, monitor right deltoid' },
+              { id: 'd1-m3', name: 'Weighted Dips / Push-Ups', detail: 'Normal working sets · Stop shy of grinding shoulder strain' },
+            ]
+          }
+        ]
+      },
+      {
+        id: 'day2',
+        tabLabel: 'Day 2: Pull',
+        shortSub: 'Bowling Day 2',
+        title: 'Day 2: Pull + Mechanics & Shadow Bowling',
+        subtitle: 'Weighted pull-ups, rows, rear delts + video & speed drills',
+        badge: 'Video Check',
+        badgeColor: 'emerald',
+        noteWeek12: 'Foundation: Focus on clean hip-shoulder alignment from behind and a braced front knee from side-on.',
+        noteWeek34: 'Peak Output: Max-effort shadow balls increase from 6 to 10 (2 sets of 5). Or swap for 6–12 real net balls if available.',
+        sections: [
+          {
+            heading: 'Pre-Workout Bowling Block (20 min)',
+            tag: 'Do First (Fresh CNS)',
+            exercises: [
+              { id: 'd2-p1', name: 'Slow-Mo Video Check', detail: '3 reps from behind (hip/shoulder alignment) + 3 reps side-on (braced front knee)' },
+              { id: 'd2-p2', name: 'Kneeling Hip-Shoulder Separation Drill', detail: '3 × 8 reps / side · Keep hips locked forward, whip upper back without arching lower back' },
+              { id: 'd2-p3', name: 'Front-Arm Pull Drill', detail: '3 × 10 reps · Pull non-bowling arm down violently to hip pocket (towel/band)' },
+              { id: 'd2-p4', name: 'Wrist & Finger Flicks', detail: '3 × 20 reps · Lying on back, pure wrist & finger snap straight up' },
+              {
+                id: 'd2-p5',
+                name: 'Progressive Shadow Bowling',
+                detailWeek12: '18 reps total: 6 @ 60%, 6 @ 80%, 6 @ 100% effort (walk back, 30s rest)',
+                detailWeek34: '22 reps total: 6 @ 60%, 6 @ 80%, 10 @ 100% effort (2 sets of 5, 30s rest)'
+              },
+            ]
+          },
+          {
+            heading: 'Main Workout (Pull)',
+            tag: 'Do After Bowling',
+            exercises: [
+              { id: 'd2-m1', name: 'Weighted Pull-Ups', detail: 'Normal working sets · Builds lat whip for bowling speed' },
+              { id: 'd2-m2', name: 'Rows', detail: 'Normal working sets · Strong mid-back posture' },
+              { id: 'd2-m3', name: 'Rear Delts', detail: 'Normal working sets · Deceleration armor for follow-through' },
+            ]
+          }
+        ]
+      },
+      {
+        id: 'day3',
+        tabLabel: 'Day 3: Legs',
+        shortSub: 'Bowling Day 1',
+        title: 'Day 3: Legs + Lower-Body Power & Bracing',
+        subtitle: 'Squats / hinge / lower-body strength + explosive plyos',
+        badge: 'Lower Squat Vol',
+        badgeColor: 'amber',
+        noteWeek12: 'Foundation: Stick every Broad Jump landing softly for 2 seconds. Lower heavy squat volume slightly so your back stays fresh.',
+        noteWeek34: 'Peak Output: Broad Jumps increase from 4×4 to 5×4. Rest 60–90s between sets for maximum jump height/distance.',
+        sections: [
+          {
+            heading: 'Pre-Workout Bowling Block (20 min)',
+            tag: 'Do First (Fresh CNS)',
+            exercises: [
+              { id: 'd3-p1', name: 'Pogo Hops', detail: '3 × 20 reps · Stiff ankles, fast bounce off balls of feet' },
+              {
+                id: 'd3-p2',
+                name: 'Broad Jumps',
+                detailWeek12: '4 × 4 reps · Explode forward, stick landing 2s (60–90s rest)',
+                detailWeek34: '5 × 4 reps (+1 peak set) · Explode forward, stick landing 2s (60–90s rest)'
+              },
+              { id: 'd3-p3', name: 'Bulgarian Split Squats (Explosive)', detail: '3 × 6 reps / leg · Fast concentric drive, controlled lowering' },
+              { id: 'd3-p4', name: 'Single-Leg Glute Bridges', detail: '3 × 10 reps / leg · Pause 2 seconds at the top' },
+            ]
+          },
+          {
+            heading: 'Main Workout (Legs)',
+            tag: 'Reduced Heavy Volume',
+            exercises: [
+              { id: 'd3-m1', name: 'Squats / Hinge', detail: 'Drop 1–2 heavy sets if lower back feels compressed' },
+              { id: 'd3-m2', name: 'Lower-Body Strength Accessories', detail: 'Normal working sets · Crisp quality reps' },
+            ]
+          }
+        ]
+      },
+      {
+        id: 'day4',
+        tabLabel: 'Day 4: Cali / Arms',
+        shortSub: 'Bowling Day 3',
+        title: 'Day 4: Calisthenics / Arms + Elasticity & Sprints',
+        subtitle: 'Lighter weighted dips/pull-ups, biceps, triceps + 15m sprints',
+        badge: 'Sprint Impulse',
+        badgeColor: 'emerald',
+        noteWeek12: 'Foundation: Focus on minimal ground contact time on Depth Drops and crisp, upright acceleration on sprints.',
+        noteWeek34: 'Peak Output: Depth Drops to Broad Jump increase from 3×5 to 4×5. Keep arm/calisthenics work lighter today.',
+        sections: [
+          {
+            heading: 'Pre-Workout Bowling Block (15 min)',
+            tag: 'Do First (Fresh CNS)',
+            exercises: [
+              {
+                id: 'd4-p1',
+                name: 'Depth Drops to Broad Jump',
+                detailWeek12: '3 × 5 reps · Low sturdy step, minimal ground contact, explode forward',
+                detailWeek34: '4 × 5 reps (+1 peak set) · Low sturdy step, minimal ground contact, explode forward'
+              },
+              { id: 'd4-p2', name: 'Single-Leg Lateral Bounds', detail: '3 × 6 reps / leg · Stick each landing cleanly for 1s' },
+              { id: 'd4-p3', name: '15m Sprints (Accelerations)', detail: '4–6 × 15m at 90–95% effort · Full walk-back recovery (60–90s)' },
+            ]
+          },
+          {
+            heading: 'Main Workout (Calisthenics / Arms)',
+            tag: 'Keep Lighter',
+            exercises: [
+              { id: 'd4-m1', name: 'Lighter Weighted Dips / Pull-Ups', detail: 'Clean, snappy reps · Avoid grinding fatigue' },
+              { id: 'd4-m2', name: 'Biceps & Triceps Work', detail: 'Normal pump work · Low systemic fatigue' },
+            ]
+          }
+        ]
+      },
+      {
+        id: 'day5',
+        tabLabel: 'Day 5: Optional',
+        shortSub: 'Active Rec',
+        title: 'Day 5: Optional Arms / Active Recovery',
+        subtitle: 'Biceps, triceps, light calisthenics / 10K run + Spine Armor',
+        badge: 'Spine Armor Only',
+        badgeColor: 'slate',
+        note: 'Zero explosive bowling load today. Perfect window to lock in anti-rotation core stability and recover.',
+        sections: [
+          {
+            heading: 'Spine Armor Only (10 min)',
+            tag: 'Anti-Rotation Focus',
+            exercises: [
+              { id: 'd5-p1', name: '90/90 Thoracic Rotations & Cat-Cow', detail: '2 mins · Gentle upper-back and hip decompression' },
+              { id: 'd5-p2', name: 'McGill Big 3', detail: 'Bird-Dogs (2×6/side), Side Planks (2×25s/side), Deadbugs (2×10/side)' },
+              { id: 'd5-p3', name: 'Pallof Press (Band / Door-Anchored)', detail: '3 × 12 reps / side · Strong anti-rotation lumbar brace' },
+            ]
+          },
+          {
+            heading: 'Optional Workout',
+            tag: 'As Felt',
+            exercises: [
+              { id: 'd5-m1', name: 'Biceps, Triceps & Light Calisthenics', detail: 'Optional low-fatigue session' },
+              { id: 'd5-m2', name: '10K Run / Active Recovery', detail: 'Keep pace conversational if legs feel heavy from Day 3/4' },
+            ]
+          }
+        ]
+      }
+    ];
+
+    // =========================================================================
+    // State Management (with localStorage persistence)
+    // =========================================================================
+    const STORAGE_KEY_CHECKS = 'bowling_plan_checks_v1';
+    const STORAGE_KEY_WEEK = 'bowling_plan_week_v1';
+
+    let state = {
+      activeWeek: localStorage.getItem(STORAGE_KEY_WEEK) || 'week12', // 'week12' | 'week34'
+      activeDayId: 'day2', // default to Day 2 or Armor? Let's default to Daily Armor or Day 1
+      checked: {},
+    };
+    state.activeDayId = 'armor';
+
+    try {
+      const saved = JSON.parse(localStorage.getItem(STORAGE_KEY_CHECKS) || '{}');
+      if (saved && typeof saved === 'object') state.checked = saved;
+    } catch (e) {
+      state.checked = {};
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY_CHECKS, JSON.stringify(state.checked));
+        localStorage.setItem(STORAGE_KEY_WEEK, state.activeWeek);
+      } catch (e) {
+        // Ignore storage errors in restricted contexts
+      }
+    }
+
+    // Collect all exercise IDs for global weekly progress
+    function getAllExerciseIds() {
+      const ids = [];
+      PLAN_DAYS.forEach(day => {
+        day.sections.forEach(sec => {
+          sec.exercises.forEach(ex => ids.push(ex.id));
+        });
+      });
+      return ids;
+    }
+
+    // =========================================================================
+    // Rendering Functions
+    // =========================================================================
+    function renderWeekToggle() {
+      const btn12 = document.getElementById('week12Btn');
+      const btn34 = document.getElementById('week34Btn');
+      const banner = document.getElementById('progressionBanner');
+
+      if (state.activeWeek === 'week12') {
+        btn12.className = 'flex-1 py-2.5 px-3 sm:px-4 rounded-xl text-xs sm:text-sm font-semibold transition-all text-center bg-emerald-500 text-slate-950 shadow-md';
+        btn34.className = 'flex-1 py-2.5 px-3 sm:px-4 rounded-xl text-xs sm:text-sm font-semibold transition-all text-center text-slate-400 hover:text-white hover:bg-slate-800';
+        banner.className = 'mb-6 rounded-xl px-4 py-3 text-xs sm:text-sm flex items-start gap-3 border bg-emerald-500/10 border-emerald-500/20 text-emerald-200 transition-colors';
+        banner.innerHTML = `
+          <svg class="w-4 h-4 sm:w-5 sm:h-5 text-emerald-400 shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
+          <div><strong class="text-emerald-300">Week 1–2 (Foundation):</strong> Prioritize clean behind/side video alignment and zero lower-back pinching. Broad Jumps <span class="font-semibold text-white">4×4</span>, Depth Drops <span class="font-semibold text-white">3×5</span>, Max Shadow Balls <span class="font-semibold text-white">6 reps</span>.</div>
+        `;
+      } else {
+        btn34.className = 'flex-1 py-2.5 px-3 sm:px-4 rounded-xl text-xs sm:text-sm font-semibold transition-all text-center bg-amber-500 text-slate-950 shadow-md';
+        btn12.className = 'flex-1 py-2.5 px-3 sm:px-4 rounded-xl text-xs sm:text-sm font-semibold transition-all text-center text-slate-400 hover:text-white hover:bg-slate-800';
+        banner.className = 'mb-6 rounded-xl px-4 py-3 text-xs sm:text-sm flex items-start gap-3 border bg-amber-500/10 border-amber-500/20 text-amber-200 transition-colors';
+        banner.innerHTML = `
+          <svg class="w-4 h-4 sm:w-5 sm:h-5 text-amber-400 shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
+          </svg>
+          <div><strong class="text-amber-300">Week 3–4 (Peak Output):</strong> Volume bumps active — Broad Jumps <span class="font-semibold text-white">5×4</span> (+1 set), Depth Drops <span class="font-semibold text-white">4×5</span> (+1 set), Max Shadow Balls <span class="font-semibold text-white">10 reps</span> (2×5). Keep rest full (60–90s) for maximum output.</div>
+        `;
+      }
+    }
+
+    function renderDayTabs() {
+      const container = document.getElementById('dayTabs');
+      container.innerHTML = PLAN_DAYS.map(day => {
+        const isActive = day.id === state.activeDayId;
+        const dayExIds = [];
+        day.sections.forEach(s => s.exercises.forEach(e => dayExIds.push(e.id)));
+        const doneCount = dayExIds.filter(id => state.checked[id]).length;
+        const allDone = dayExIds.length > 0 && doneCount === dayExIds.length;
+
+        const baseClasses = isActive
+          ? 'bg-slate-800 border-emerald-500/60 text-white shadow-lg'
+          : 'bg-slate-900/70 border-slate-800 text-slate-400 hover:text-slate-200 hover:border-slate-700';
+
+        return `
+          <button
+            type="button"
+            data-day-id="${day.id}"
+            class="day-tab shrink-0 px-3.5 sm:px-4 py-2.5 rounded-xl border text-left transition-all ${baseClasses}"
+          >
+            <div class="flex items-center gap-1.5">
+              <span class="text-xs sm:text-sm font-semibold whitespace-nowrap">${day.tabLabel}</span>
+              ${allDone ? '<span class="w-2 h-2 rounded-full bg-emerald-400" title="Completed"></span>' : ''}
+            </div>
+            <div class="text-[11px] ${isActive ? 'text-emerald-400' : 'text-slate-500'} whitespace-nowrap mt-0.5 tabular-nums">
+              ${doneCount}/${dayExIds.length} · ${day.shortSub}
+            </div>
+          </button>
+        `;
+      }).join('');
+
+      container.querySelectorAll('.day-tab').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.activeDayId = btn.dataset.dayId;
+          renderDayTabs();
+          renderDayContent();
+        });
+      });
+    }
+
+    function renderDayContent() {
+      const day = PLAN_DAYS.find(d => d.id === state.activeDayId) || PLAN_DAYS[0];
+      const container = document.getElementById('dayContent');
+
+      const badgeStyles = {
+        emerald: 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20',
+        amber: 'bg-amber-500/10 text-amber-400 border-amber-500/20',
+        slate: 'bg-slate-800 text-slate-300 border-slate-700',
+      };
+
+      const noteText =
+        state.activeWeek === 'week34' && day.noteWeek34
+          ? day.noteWeek34
+          : state.activeWeek === 'week12' && day.noteWeek12
+          ? day.noteWeek12
+          : day.note || '';
+
+      const sectionsHtml = day.sections.map(section => {
+        const exercisesHtml = section.exercises.map(ex => {
+          const isChecked = !!state.checked[ex.id];
+          const detailText =
+            state.activeWeek === 'week34' && ex.detailWeek34
+              ? ex.detailWeek34
+              : state.activeWeek === 'week12' && ex.detailWeek12
+              ? ex.detailWeek12
+              : ex.detail;
+
+          const isPeakUpdated = state.activeWeek === 'week34' && !!ex.detailWeek34;
+
+          return `
+            <label class="exercise-row flex items-start gap-3.5 p-3.5 sm:p-4 rounded-xl bg-slate-950/60 border border-slate-800/90 hover:border-slate-700 cursor-pointer transition-all select-none">
+              <input
+                type="checkbox"
+                class="sr-only"
+                data-ex-id="${ex.id}"
+                ${isChecked ? 'checked' : ''}
+              />
+              <span class="check-box mt-0.5 w-5 h-5 rounded-md border-2 border-slate-600 bg-slate-900 flex items-center justify-center shrink-0 transition-all">
+                <svg class="w-3.5 h-3.5 text-slate-950 opacity-0 scale-75 transition-all" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+                </svg>
+              </span>
+              <div class="exercise-content flex-1 min-w-0">
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="exercise-title text-sm sm:text-[15px] font-semibold text-white transition-colors">${ex.name}</span>
+                  ${isPeakUpdated ? '<span class="text-[10px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/30">Peak Vol</span>' : ''}
+                </div>
+                <p class="exercise-detail text-xs sm:text-sm text-slate-400 mt-0.5 leading-relaxed transition-colors">${detailText}</p>
+              </div>
+            </label>
+          `;
+        }).join('');
+
+        return `
+          <div class="space-y-2.5">
+            <div class="flex items-center justify-between gap-2 px-1">
+              <h3 class="text-xs sm:text-sm font-bold uppercase tracking-wider text-slate-300">${section.heading}</h3>
+              <span class="text-[11px] font-medium text-slate-400 bg-slate-800/80 px-2.5 py-0.5 rounded-full border border-slate-700/80">${section.tag}</span>
+            </div>
+            <div class="space-y-2">
+              ${exercisesHtml}
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      container.innerHTML = `
+        <div class="p-5 sm:p-6 border-b border-slate-800/80 bg-slate-900">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 class="text-lg sm:text-xl font-bold text-white">${day.title}</h2>
+              <p class="text-xs sm:text-sm text-slate-400 mt-1">${day.subtitle}</p>
+            </div>
+            <span class="px-3 py-1 rounded-full text-xs font-semibold border ${badgeStyles[day.badgeColor] || badgeStyles.slate}">
+              ${day.badge}
+            </span>
+          </div>
+          ${noteText ? `
+            <div class="mt-4 px-3.5 py-2.5 rounded-xl bg-slate-950/70 border border-slate-800 text-xs sm:text-sm text-slate-300 leading-relaxed">
+              <span class="text-emerald-400 font-semibold mr-1">Coach Note:</span>${noteText}
+            </div>
+          ` : ''}
+        </div>
+        <div class="p-5 sm:p-6 space-y-6">
+          ${sectionsHtml}
+        </div>
+      `;
+
+      // Bind checkbox listeners
+      container.querySelectorAll('input[type="checkbox"]').forEach(cb => {
+        cb.addEventListener('change', () => {
+          const id = cb.dataset.exId;
+          if (cb.checked) {
+            state.checked[id] = true;
+          } else {
+            delete state.checked[id];
+          }
+          saveState();
+          updateProgressBar();
+          renderDayTabs();
+        });
+      });
+    }
+
+    function updateProgressBar() {
+      const allIds = getAllExerciseIds();
+      const total = allIds.length;
+      const done = allIds.filter(id => state.checked[id]).length;
+      const pct = total > 0 ? Math.round((done / total) * 100) : 0;
+
+      document.getElementById('progressBar').style.width = `${pct}%`;
+      document.getElementById('progressText').textContent = `${done} / ${total} exercises (${pct}%)`;
+    }
+
+    // =========================================================================
+    // Event Listeners: Week Toggle & Reset
+    // =========================================================================
+    document.getElementById('week12Btn').addEventListener('click', () => {
+      state.activeWeek = 'week12';
+      saveState();
+      renderWeekToggle();
+      renderDayContent();
+    });
+
+    document.getElementById('week34Btn').addEventListener('click', () => {
+      state.activeWeek = 'week34';
+      saveState();
+      renderWeekToggle();
+      renderDayContent();
+    });
+
+    document.getElementById('resetWeekBtn').addEventListener('click', () => {
+      state.checked = {};
+      saveState();
+      updateProgressBar();
+      renderDayTabs();
+      renderDayContent();
+    });
+
+    // =========================================================================
+    // Built-in Rest Timer (30s / 60s / 90s)
+    // =========================================================================
+    let timerInterval = null;
+    let remainingSeconds = 0;
+
+    const timerDisplay = document.getElementById('timerDisplay');
+    const timerStopBtn = document.getElementById('timerStopBtn');
+
+    function formatTime(sec) {
+      const m = Math.floor(sec / 60);
+      const s = sec % 60;
+      return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+    }
+
+    function stopTimer() {
+      if (timerInterval) {
+        clearInterval(timerInterval);
+        timerInterval = null;
+      }
+      remainingSeconds = 0;
+      timerDisplay.textContent = '00:00';
+      timerDisplay.className = 'text-lg font-bold text-white tabular-nums leading-tight';
+      timerStopBtn.classList.add('hidden');
+    }
+
+    function startTimer(seconds) {
+      stopTimer();
+      remainingSeconds = seconds;
+      timerDisplay.textContent = formatTime(remainingSeconds);
+      timerDisplay.className = 'text-lg font-bold text-amber-400 tabular-nums leading-tight';
+      timerStopBtn.classList.remove('hidden');
+
+      timerInterval = setInterval(() => {
+        remainingSeconds -= 1;
+        if (remainingSeconds <= 0) {
+          clearInterval(timerInterval);
+          timerInterval = null;
+          timerDisplay.textContent = 'GO!';
+          timerDisplay.className = 'text-lg font-bold text-emerald-400 tabular-nums leading-tight';
+          setTimeout(() => {
+            if (!timerInterval) stopTimer();
+          }, 2500);
+        } else {
+          timerDisplay.textContent = formatTime(remainingSeconds);
+        }
+      }, 1000);
+    }
+
+    document.querySelectorAll('.timer-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const secs = parseInt(btn.dataset.seconds, 10);
+        startTimer(secs);
+      });
+    });
+
+    timerStopBtn.addEventListener('click', stopTimer);
+
+    // =========================================================================
+    // Collapsible Guardrails Card
+    // =========================================================================
+    const guardrailsToggle = document.getElementById('guardrailsToggle');
+    const guardrailsBody = document.getElementById('guardrailsBody');
+    const guardrailsChevron = document.getElementById('guardrailsChevron');
+
+    guardrailsToggle.addEventListener('click', () => {
+      const isHidden = guardrailsBody.classList.toggle('hidden');
+      guardrailsToggle.setAttribute('aria-expanded', String(!isHidden));
+      guardrailsChevron.classList.toggle('rotate-180', !isHidden);
+    });
+
+    // =========================================================================
+    // Initial Render
+    // =========================================================================
+    renderWeekToggle();
+    renderDayTabs();
+    renderDayContent();
+    updateProgressBar();
+  </script>
+</body>
+</html>
