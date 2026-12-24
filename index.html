@@ -57,6 +57,18 @@
       opacity: 1;
       transform: scale(1);
     }
+    /* Expandable guide panel transition */
+    .guide-panel {
+      display: grid;
+      grid-template-rows: 0fr;
+      transition: grid-template-rows 0.28s ease-out;
+    }
+    .guide-panel.open {
+      grid-template-rows: 1fr;
+    }
+    .guide-inner {
+      overflow: hidden;
+    }
   </style>
 </head>
 <body class="font-sans antialiased min-h-screen pb-24 selection:bg-emerald-500/30 selection:text-emerald-200">
@@ -249,7 +261,358 @@
 
   <script>
     // =========================================================================
-    // Plan Data Definition
+    // Minimalist Inline SVG Form Illustrations (100% Offline, Emerald/Amber/Slate)
+    // =========================================================================
+    const SVG_GUIDES = {
+      thoracic9090: `
+        <svg viewBox="0 0 180 110" class="w-full h-28" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <line x1="12" y1="90" x2="168" y2="90" stroke="#334155" stroke-width="2" stroke-linecap="round"/>
+          <!-- Bottom straight leg & torso -->
+          <path d="M26 84 L92 84" stroke="#64748b" stroke-width="5" stroke-linecap="round"/>
+          <!-- Top bent 90/90 knee pinned -->
+          <path d="M74 84 L74 62 L52 62" stroke="#10b981" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="98" cy="79" r="7" fill="#0f172a" stroke="#10b981" stroke-width="3"/>
+          <!-- Opening arm arc -->
+          <path d="M92 78 L128 52" stroke="#f59e0b" stroke-width="4" stroke-linecap="round"/>
+          <path d="M92 78 L66 78" stroke="#64748b" stroke-width="3" stroke-linecap="round"/>
+          <path d="M68 62 A34 34 0 0 1 124 44" stroke="#f59e0b" stroke-width="2" stroke-dasharray="4 3" marker-end="url(#arrowAmber)"/>
+          <defs>
+            <marker id="arrowAmber" markerWidth="6" markerHeight="6" refX="3" refY="3" orient="auto">
+              <path d="M0,0 L6,3 L0,6 Z" fill="#f59e0b"/>
+            </marker>
+          </defs>
+          <text x="14" y="20" fill="#94a3b8" font-size="10" font-family="Inter, sans-serif">Pin top knee · Open upper back</text>
+        </svg>`,
+
+      catcow: `
+        <svg viewBox="0 0 180 110" class="w-full h-28" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <line x1="12" y1="90" x2="168" y2="90" stroke="#334155" stroke-width="2" stroke-linecap="round"/>
+          <!-- Arms & legs -->
+          <path d="M52 64 L52 88 M112 64 L112 88" stroke="#64748b" stroke-width="4.5" stroke-linecap="round"/>
+          <!-- Cat arched spine -->
+          <path d="M52 64 Q82 36 112 64" stroke="#10b981" stroke-width="5" stroke-linecap="round"/>
+          <!-- Cow dipped spine -->
+          <path d="M52 64 Q82 82 112 64" stroke="#f59e0b" stroke-width="3" stroke-dasharray="4 3" stroke-linecap="round"/>
+          <!-- Head -->
+          <circle cx="126" cy="56" r="7" fill="#0f172a" stroke="#10b981" stroke-width="3"/>
+          <!-- Up/down cue arrow -->
+          <path d="M82 34 L82 44 M78 38 L82 34 L86 38" stroke="#10b981" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M82 82 L82 72 M78 78 L82 82 L86 78" stroke="#f59e0b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          <text x="14" y="20" fill="#94a3b8" font-size="10" font-family="Inter, sans-serif">Slow arch &amp; dip with nasal breath</text>
+        </svg>`,
+
+      birddog: `
+        <svg viewBox="0 0 180 110" class="w-full h-28" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <line x1="12" y1="90" x2="168" y2="90" stroke="#334155" stroke-width="2" stroke-linecap="round"/>
+          <!-- Flat neutral spine -->
+          <line x1="58" y1="54" x2="112" y2="54" stroke="#10b981" stroke-width="5" stroke-linecap="round"/>
+          <!-- Support arm & leg -->
+          <path d="M108 54 L108 88 M64 54 L64 88" stroke="#64748b" stroke-width="4.5" stroke-linecap="round"/>
+          <!-- Extended opposite arm & leg -->
+          <line x1="112" y1="54" x2="152" y2="50" stroke="#f59e0b" stroke-width="4.5" stroke-linecap="round"/>
+          <line x1="58" y1="54" x2="18" y2="54" stroke="#f59e0b" stroke-width="4.5" stroke-linecap="round"/>
+          <!-- Head -->
+          <circle cx="122" cy="48" r="6.5" fill="#0f172a" stroke="#10b981" stroke-width="3"/>
+          <!-- Flat-back reference line -->
+          <line x1="18" y1="41" x2="152" y2="41" stroke="#334155" stroke-width="1.5" stroke-dasharray="3 3"/>
+          <text x="14" y="20" fill="#94a3b8" font-size="10" font-family="Inter, sans-serif">Flat spine · 5s isometric hold</text>
+        </svg>`,
+
+      sideplank: `
+        <svg viewBox="0 0 180 110" class="w-full h-28" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <line x1="12" y1="90" x2="168" y2="90" stroke="#334155" stroke-width="2" stroke-linecap="round"/>
+          <!-- Support forearm -->
+          <path d="M126 52 L126 87 L108 87" stroke="#64748b" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+          <!-- Straight diagonal body line -->
+          <line x1="30" y1="86" x2="128" y2="48" stroke="#10b981" stroke-width="5.5" stroke-linecap="round"/>
+          <!-- Head -->
+          <circle cx="142" cy="42" r="7" fill="#0f172a" stroke="#10b981" stroke-width="3"/>
+          <!-- Anti-sag arrow -->
+          <path d="M78 82 L78 68 M73 73 L78 68 L83 73" stroke="#f59e0b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          <text x="14" y="20" fill="#94a3b8" font-size="10" font-family="Inter, sans-serif">Straight line · Hips high</text>
+        </svg>`,
+
+      deadbug: `
+        <svg viewBox="0 0 180 110" class="w-full h-28" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <line x1="12" y1="86" x2="168" y2="86" stroke="#334155" stroke-width="2" stroke-linecap="round"/>
+          <!-- Torso flat on floor -->
+          <line x1="56" y1="80" x2="112" y2="80" stroke="#10b981" stroke-width="5.5" stroke-linecap="round"/>
+          <!-- Head -->
+          <circle cx="44" cy="76" r="6.5" fill="#0f172a" stroke="#10b981" stroke-width="3"/>
+          <!-- Vertical arm & bent 90/90 leg -->
+          <line x1="64" y1="80" x2="64" y2="46" stroke="#64748b" stroke-width="4" stroke-linecap="round"/>
+          <path d="M110 80 L110 52 L136 52" stroke="#64748b" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+          <!-- Lowering opposite arm & leg -->
+          <line x1="60" y1="78" x2="22" y2="66" stroke="#f59e0b" stroke-width="4" stroke-linecap="round"/>
+          <line x1="112" y1="80" x2="156" y2="74" stroke="#f59e0b" stroke-width="4" stroke-linecap="round"/>
+          <!-- Press down indicator -->
+          <path d="M84 62 L84 74 M80 70 L84 74 L88 70" stroke="#10b981" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          <text x="14" y="20" fill="#94a3b8" font-size="10" font-family="Inter, sans-serif">Glue lower back to floor</text>
+        </svg>`,
+
+      bandpullapart: `
+        <svg viewBox="0 0 180 110" class="w-full h-28" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <!-- Torso & head (front view) -->
+          <circle cx="90" cy="30" r="7" fill="#0f172a" stroke="#10b981" stroke-width="3"/>
+          <line x1="90" y1="38" x2="90" y2="82" stroke="#10b981" stroke-width="5" stroke-linecap="round"/>
+          <!-- Arms straight out to sides -->
+          <line x1="34" y1="54" x2="146" y2="54" stroke="#64748b" stroke-width="4.5" stroke-linecap="round"/>
+          <!-- Band stretched -->
+          <line x1="34" y1="54" x2="146" y2="54" stroke="#f59e0b" stroke-width="2.5" stroke-dasharray="6 3"/>
+          <!-- Pull arrows -->
+          <path d="M44 42 L26 42 M31 38 L26 42 L31 46" stroke="#f59e0b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M136 42 L154 42 M149 38 L154 42 L149 46" stroke="#f59e0b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          <text x="14" y="20" fill="#94a3b8" font-size="10" font-family="Inter, sans-serif">Squeeze shoulder blades back</text>
+          <text x="58" y="100" fill="#64748b" font-size="9.5" font-family="Inter, sans-serif">Band touches chest</text>
+        </svg>`,
+
+      extrot: `
+        <svg viewBox="0 0 180 110" class="w-full h-28" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="80" cy="30" r="7" fill="#0f172a" stroke="#10b981" stroke-width="3"/>
+          <line x1="80" y1="38" x2="80" y2="88" stroke="#10b981" stroke-width="5" stroke-linecap="round"/>
+          <!-- Upper arm pinned to ribcage -->
+          <path d="M80 48 L96 48 L96 68" stroke="#64748b" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+          <!-- Forearm rotating outward -->
+          <line x1="96" y1="68" x2="132" y2="62" stroke="#f59e0b" stroke-width="4.5" stroke-linecap="round"/>
+          <!-- Rotation arc -->
+          <path d="M98 56 A32 32 0 0 1 130 56" stroke="#f59e0b" stroke-width="2" stroke-dasharray="4 3"/>
+          <path d="M128 52 L132 57 L126 58" stroke="#f59e0b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          <text x="14" y="20" fill="#94a3b8" font-size="10" font-family="Inter, sans-serif">Elbow pinned · Rotate out</text>
+        </svg>`,
+
+      explosivepushup: `
+        <svg viewBox="0 0 180 110" class="w-full h-28" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <line x1="12" y1="90" x2="168" y2="90" stroke="#334155" stroke-width="2" stroke-linecap="round"/>
+          <!-- Straight body in air -->
+          <line x1="28" y1="86" x2="124" y2="48" stroke="#10b981" stroke-width="5.5" stroke-linecap="round"/>
+          <circle cx="138" cy="42" r="7" fill="#0f172a" stroke="#10b981" stroke-width="3"/>
+          <!-- Hands lifted off ground -->
+          <path d="M116 52 L120 74" stroke="#f59e0b" stroke-width="4.5" stroke-linecap="round"/>
+          <!-- Pop / burst lines under hands -->
+          <path d="M112 84 L128 84 M115 79 L120 82 L125 79" stroke="#f59e0b" stroke-width="2" stroke-linecap="round"/>
+          <!-- Upward arrow -->
+          <path d="M148 76 L148 56 M144 61 L148 56 L152 61" stroke="#f59e0b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          <text x="14" y="20" fill="#94a3b8" font-size="10" font-family="Inter, sans-serif">Explode hands off floor</text>
+        </svg>`,
+
+      videocheck: `
+        <svg viewBox="0 0 180 110" class="w-full h-28" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <!-- Phone frame -->
+          <rect x="22" y="34" width="30" height="52" rx="5" fill="#0f172a" stroke="#10b981" stroke-width="2.5"/>
+          <circle cx="37" cy="44" r="3" fill="#f59e0b"/>
+          <!-- Camera cone -->
+          <path d="M52 50 L114 34 L114 82 L52 66 Z" fill="#10b981" fill-opacity="0.08" stroke="#334155" stroke-width="1.5" stroke-dasharray="4 3"/>
+          <!-- Bowler silhouette (aligned) -->
+          <circle cx="132" cy="36" r="6" fill="#0f172a" stroke="#10b981" stroke-width="2.5"/>
+          <line x1="132" y1="43" x2="128" y2="68" stroke="#10b981" stroke-width="4" stroke-linecap="round"/>
+          <line x1="128" y1="68" x2="116" y2="90" stroke="#64748b" stroke-width="3.5" stroke-linecap="round"/>
+          <line x1="128" y1="68" x2="144" y2="90" stroke="#f59e0b" stroke-width="3.5" stroke-linecap="round"/>
+          <!-- Shoulder & hip alignment ticks -->
+          <line x1="120" y1="48" x2="144" y2="48" stroke="#f59e0b" stroke-width="2" stroke-linecap="round"/>
+          <line x1="118" y1="66" x2="140" y2="66" stroke="#f59e0b" stroke-width="2" stroke-linecap="round"/>
+          <text x="14" y="20" fill="#94a3b8" font-size="10" font-family="Inter, sans-serif">Film behind &amp; side-on (Slo-Mo)</text>
+        </svg>`,
+
+      kneelingsep: `
+        <svg viewBox="0 0 180 110" class="w-full h-28" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <line x1="12" y1="90" x2="168" y2="90" stroke="#334155" stroke-width="2" stroke-linecap="round"/>
+          <!-- Back knee kneeling -->
+          <path d="M58 88 L82 88 L82 64" stroke="#64748b" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+          <!-- Front planted leg -->
+          <path d="M82 64 L114 64 L114 88" stroke="#10b981" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+          <!-- Upright torso -->
+          <line x1="82" y1="64" x2="86" y2="38" stroke="#10b981" stroke-width="5" stroke-linecap="round"/>
+          <circle cx="88" cy="29" r="6.5" fill="#0f172a" stroke="#10b981" stroke-width="3"/>
+          <!-- Rotational whip arrow around torso -->
+          <path d="M62 46 Q90 36 118 46" stroke="#f59e0b" stroke-width="2.5" stroke-linecap="round"/>
+          <path d="M113 41 L119 46 L112 49" stroke="#f59e0b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          <text x="14" y="20" fill="#94a3b8" font-size="10" font-family="Inter, sans-serif">Hips locked · Whip shoulders</text>
+        </svg>`,
+
+      frontarmpull: `
+        <svg viewBox="0 0 180 110" class="w-full h-28" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <line x1="12" y1="92" x2="168" y2="92" stroke="#334155" stroke-width="2" stroke-linecap="round"/>
+          <circle cx="92" cy="30" r="6.5" fill="#0f172a" stroke="#10b981" stroke-width="3"/>
+          <line x1="92" y1="38" x2="88" y2="68" stroke="#10b981" stroke-width="5" stroke-linecap="round"/>
+          <!-- Braced front leg -->
+          <line x1="88" y1="68" x2="110" y2="90" stroke="#10b981" stroke-width="4" stroke-linecap="round"/>
+          <line x1="88" y1="68" x2="66" y2="90" stroke="#64748b" stroke-width="4" stroke-linecap="round"/>
+          <!-- Bowling arm up -->
+          <line x1="90" y1="42" x2="66" y2="26" stroke="#64748b" stroke-width="4" stroke-linecap="round"/>
+          <!-- Front arm pulling down violently to hip pocket -->
+          <path d="M94 42 L118 46 L106 66" stroke="#f59e0b" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M126 38 L112 64 M110 58 L112 64 L118 62" stroke="#f59e0b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          <text x="14" y="20" fill="#94a3b8" font-size="10" font-family="Inter, sans-serif">Pull elbow to hip pocket</text>
+        </svg>`,
+
+      wristflick: `
+        <svg viewBox="0 0 180 110" class="w-full h-28" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <line x1="12" y1="88" x2="168" y2="88" stroke="#334155" stroke-width="2" stroke-linecap="round"/>
+          <!-- Forearm steady -->
+          <line x1="36" y1="74" x2="108" y2="74" stroke="#64748b" stroke-width="5" stroke-linecap="round"/>
+          <!-- Wrist snapping upward -->
+          <line x1="108" y1="74" x2="132" y2="54" stroke="#10b981" stroke-width="4.5" stroke-linecap="round"/>
+          <!-- Cricket ball -->
+          <circle cx="136" cy="30" r="8" fill="#f59e0b"/>
+          <path d="M130 27 Q136 30 142 27" stroke="#0f172a" stroke-width="1.5"/>
+          <!-- Upward flick arrow -->
+          <path d="M136 52 L136 42 M132 46 L136 42 L140 46" stroke="#f59e0b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          <text x="14" y="20" fill="#94a3b8" font-size="10" font-family="Inter, sans-serif">Pure wrist &amp; finger snap</text>
+        </svg>`,
+
+      shadowbowl: `
+        <svg viewBox="0 0 180 110" class="w-full h-28" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <line x1="12" y1="92" x2="168" y2="92" stroke="#334155" stroke-width="2" stroke-linecap="round"/>
+          <!-- Braced straight front leg -->
+          <line x1="90" y1="64" x2="116" y2="90" stroke="#f59e0b" stroke-width="4.5" stroke-linecap="round"/>
+          <!-- Back leg trailing -->
+          <line x1="90" y1="64" x2="54" y2="88" stroke="#64748b" stroke-width="4" stroke-linecap="round"/>
+          <!-- Torso leaning forward over front leg -->
+          <line x1="90" y1="64" x2="104" y2="38" stroke="#10b981" stroke-width="5" stroke-linecap="round"/>
+          <circle cx="110" cy="30" r="6" fill="#0f172a" stroke="#10b981" stroke-width="2.5"/>
+          <!-- Bowling arm over top -->
+          <line x1="102" y1="40" x2="114" y2="16" stroke="#10b981" stroke-width="4" stroke-linecap="round"/>
+          <!-- Release trajectory -->
+          <path d="M120 18 L156 26" stroke="#f59e0b" stroke-width="2" stroke-dasharray="4 3"/>
+          <circle cx="158" cy="27" r="3.5" fill="#f59e0b"/>
+          <text x="14" y="20" fill="#94a3b8" font-size="10" font-family="Inter, sans-serif">Braced front knee · Drive forward</text>
+        </svg>`,
+
+      pogo: `
+        <svg viewBox="0 0 180 110" class="w-full h-28" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <line x1="12" y1="92" x2="168" y2="92" stroke="#334155" stroke-width="2" stroke-linecap="round"/>
+          <!-- Tall vertical body airborne -->
+          <circle cx="90" cy="24" r="6" fill="#0f172a" stroke="#10b981" stroke-width="2.5"/>
+          <line x1="90" y1="31" x2="90" y2="56" stroke="#10b981" stroke-width="4.5" stroke-linecap="round"/>
+          <line x1="90" y1="56" x2="90" y2="78" stroke="#64748b" stroke-width="4.5" stroke-linecap="round"/>
+          <!-- Bounce arrows -->
+          <path d="M68 88 L68 58 M64 64 L68 58 L72 64" stroke="#f59e0b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M112 58 L112 88 M108 82 L112 88 L116 82" stroke="#f59e0b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          <!-- Spring lines under feet -->
+          <path d="M80 86 L100 86" stroke="#f59e0b" stroke-width="2.5" stroke-linecap="round"/>
+          <text x="14" y="20" fill="#94a3b8" font-size="10" font-family="Inter, sans-serif">Stiff ankles · Fast bounce</text>
+        </svg>`,
+
+      broadjump: `
+        <svg viewBox="0 0 180 110" class="w-full h-28" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <line x1="12" y1="92" x2="168" y2="92" stroke="#334155" stroke-width="2" stroke-linecap="round"/>
+          <!-- Parabolic jump arc -->
+          <path d="M28 84 Q90 16 150 84" stroke="#f59e0b" stroke-width="2.5" stroke-dasharray="5 4"/>
+          <!-- Takeoff marker -->
+          <circle cx="28" cy="88" r="3.5" fill="#64748b"/>
+          <!-- Landing stick figure -->
+          <path d="M148 88 L138 72 L152 56" stroke="#10b981" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="158" cy="48" r="5.5" fill="#0f172a" stroke="#10b981" stroke-width="2.5"/>
+          <path d="M142 64 L164 60" stroke="#f59e0b" stroke-width="3" stroke-linecap="round"/>
+          <text x="14" y="20" fill="#94a3b8" font-size="10" font-family="Inter, sans-serif">Explode forward · Stick 2s</text>
+        </svg>`,
+
+      bulgarian: `
+        <svg viewBox="0 0 180 110" class="w-full h-28" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <line x1="12" y1="92" x2="168" y2="92" stroke="#334155" stroke-width="2" stroke-linecap="round"/>
+          <!-- Bench -->
+          <rect x="24" y="64" width="32" height="28" rx="4" fill="#1e293b" stroke="#475569" stroke-width="2"/>
+          <!-- Rear leg elevated -->
+          <path d="M44 64 L82 64 L82 84" stroke="#64748b" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+          <!-- Front leg driving -->
+          <path d="M82 64 L120 64 L120 88" stroke="#10b981" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+          <!-- Torso -->
+          <line x1="82" y1="64" x2="90" y2="36" stroke="#10b981" stroke-width="5" stroke-linecap="round"/>
+          <circle cx="94" cy="27" r="6" fill="#0f172a" stroke="#10b981" stroke-width="2.5"/>
+          <!-- Upward drive arrow -->
+          <path d="M138 78 L138 50 M133 56 L138 50 L143 56" stroke="#f59e0b" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+          <text x="14" y="20" fill="#94a3b8" font-size="10" font-family="Inter, sans-serif">85% weight front leg · Fast up</text>
+        </svg>`,
+
+      glutebridge: `
+        <svg viewBox="0 0 180 110" class="w-full h-28" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <line x1="12" y1="90" x2="168" y2="90" stroke="#334155" stroke-width="2" stroke-linecap="round"/>
+          <!-- Head & shoulders on floor -->
+          <circle cx="34" cy="81" r="6" fill="#0f172a" stroke="#10b981" stroke-width="2.5"/>
+          <!-- Straight line from shoulder through hip -->
+          <line x1="44" y1="84" x2="108" y2="54" stroke="#10b981" stroke-width="5.5" stroke-linecap="round"/>
+          <!-- Planted leg -->
+          <line x1="108" y1="54" x2="122" y2="88" stroke="#64748b" stroke-width="4.5" stroke-linecap="round"/>
+          <!-- Extended free leg -->
+          <line x1="108" y1="54" x2="152" y2="34" stroke="#f59e0b" stroke-width="4" stroke-linecap="round"/>
+          <!-- Pause ring at hip -->
+          <circle cx="108" cy="54" r="9" stroke="#f59e0b" stroke-width="1.5" stroke-dasharray="3 2"/>
+          <text x="14" y="20" fill="#94a3b8" font-size="10" font-family="Inter, sans-serif">Drive heel · 2s pause at top</text>
+        </svg>`,
+
+      pallof: `
+        <svg viewBox="0 0 180 110" class="w-full h-28" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <!-- Anchor post -->
+          <rect x="20" y="24" width="8" height="68" rx="2" fill="#334155"/>
+          <!-- Band stretched horizontally -->
+          <line x1="28" y1="56" x2="112" y2="56" stroke="#f59e0b" stroke-width="2.5" stroke-dasharray="6 3"/>
+          <!-- Lifter facing forward -->
+          <circle cx="112" cy="30" r="6.5" fill="#0f172a" stroke="#10b981" stroke-width="3"/>
+          <line x1="112" y1="38" x2="112" y2="86" stroke="#10b981" stroke-width="5" stroke-linecap="round"/>
+          <!-- Arms pressed straight out -->
+          <circle cx="112" cy="56" r="4.5" fill="#f59e0b"/>
+          <!-- Anti-rotation arrow -->
+          <path d="M98 44 L126 44" stroke="#64748b" stroke-width="2" stroke-linecap="round"/>
+          <text x="14" y="20" fill="#94a3b8" font-size="10" font-family="Inter, sans-serif">Resist twist · Freeze hips</text>
+        </svg>`,
+
+      depthdrop: `
+        <svg viewBox="0 0 180 110" class="w-full h-28" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <line x1="12" y1="92" x2="168" y2="92" stroke="#334155" stroke-width="2" stroke-linecap="round"/>
+          <!-- Low step/box -->
+          <rect x="18" y="64" width="32" height="28" rx="4" fill="#1e293b" stroke="#475569" stroke-width="2"/>
+          <!-- Drop down arc -->
+          <path d="M48 64 Q64 78 72 88" stroke="#64748b" stroke-width="2.5" stroke-dasharray="4 3"/>
+          <!-- Immediate explode forward arc -->
+          <path d="M72 88 Q112 22 156 84" stroke="#f59e0b" stroke-width="2.5" stroke-dasharray="5 3"/>
+          <!-- Rebound ring -->
+          <circle cx="72" cy="88" r="6" fill="#0f172a" stroke="#10b981" stroke-width="2.5"/>
+          <text x="14" y="20" fill="#94a3b8" font-size="10" font-family="Inter, sans-serif">Step off · Instant rebound jump</text>
+        </svg>`,
+
+      lateralbound: `
+        <svg viewBox="0 0 180 110" class="w-full h-28" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <line x1="12" y1="92" x2="168" y2="92" stroke="#334155" stroke-width="2" stroke-linecap="round"/>
+          <!-- Left & right pads -->
+          <ellipse cx="44" cy="90" rx="14" ry="3" fill="#334155"/>
+          <ellipse cx="136" cy="90" rx="14" ry="3" fill="#334155"/>
+          <!-- Lateral arc -->
+          <path d="M44 82 Q90 26 136 82" stroke="#f59e0b" stroke-width="2.5" stroke-dasharray="5 3"/>
+          <!-- Single leg landing -->
+          <line x1="136" y1="88" x2="132" y2="62" stroke="#10b981" stroke-width="4.5" stroke-linecap="round"/>
+          <line x1="132" y1="62" x2="140" y2="40" stroke="#10b981" stroke-width="4.5" stroke-linecap="round"/>
+          <circle cx="142" cy="31" r="5.5" fill="#0f172a" stroke="#10b981" stroke-width="2.5"/>
+          <text x="14" y="20" fill="#94a3b8" font-size="10" font-family="Inter, sans-serif">Bound side-to-side · Stick 1s</text>
+        </svg>`,
+
+      sprint15: `
+        <svg viewBox="0 0 180 110" class="w-full h-28" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <line x1="12" y1="92" x2="168" y2="92" stroke="#334155" stroke-width="2" stroke-linecap="round"/>
+          <!-- Forward sprint lean -->
+          <line x1="76" y1="62" x2="104" y2="38" stroke="#10b981" stroke-width="5" stroke-linecap="round"/>
+          <circle cx="114" cy="31" r="6" fill="#0f172a" stroke="#10b981" stroke-width="2.5"/>
+          <!-- Driving knee & push-off leg -->
+          <path d="M76 62 L104 66 L98 86" stroke="#f59e0b" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+          <line x1="76" y1="62" x2="48" y2="88" stroke="#64748b" stroke-width="4" stroke-linecap="round"/>
+          <!-- Speed lines -->
+          <path d="M22 46 L50 46 M16 58 L42 58" stroke="#f59e0b" stroke-width="2" stroke-linecap="round"/>
+          <text x="14" y="20" fill="#94a3b8" font-size="10" font-family="Inter, sans-serif">High knee drive · 90–95% effort</text>
+        </svg>`,
+
+      lift: `
+        <svg viewBox="0 0 180 110" class="w-full h-28" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <!-- Minimal barbell icon for normal PPL lifting items -->
+          <line x1="36" y1="58" x2="144" y2="58" stroke="#10b981" stroke-width="4" stroke-linecap="round"/>
+          <rect x="40" y="42" width="12" height="32" rx="3" fill="#f59e0b"/>
+          <rect x="26" y="47" width="10" height="22" rx="2" fill="#64748b"/>
+          <rect x="128" y="42" width="12" height="32" rx="3" fill="#f59e0b"/>
+          <rect x="144" y="47" width="10" height="22" rx="2" fill="#64748b"/>
+          <text x="40" y="94" fill="#94a3b8" font-size="10" font-family="Inter, sans-serif">Controlled strength working sets</text>
+        </svg>`
+    };
+
+    // =========================================================================
+    // Plan Data Definition (with Step-by-Step Guides, Key Cues & SVGs)
     // =========================================================================
     const PLAN_DAYS = [
       {
@@ -266,12 +629,94 @@
             heading: 'Mobility & Activation (10 min)',
             tag: 'Spine & Shoulder Care',
             exercises: [
-              { id: 'armor-1', name: '90/90 Thoracic Rotations', detail: '2 × 8 reps / side · Keep knees stacked, rotate mid-back smoothly' },
-              { id: 'armor-2', name: 'Cat-Cow + Child’s Pose Breathing', detail: '2 mins · Reset spinal stiffness with slow nasal exhales' },
-              { id: 'armor-3', name: 'McGill Big 3 — Bird-Dogs', detail: '2 × 6 slow reps / side · 5s hold at top, completely flat lower back' },
-              { id: 'armor-4', name: 'McGill Big 3 — Side Planks', detail: '2 × 25s / side · Anti-lateral-flexion armor for release' },
-              { id: 'armor-5', name: 'McGill Big 3 — Deadbugs', detail: '2 × 10 reps / side · Press lower back firmly into the floor' },
-              { id: 'armor-6', name: 'Band Pull-Aparts & External Rotations', detail: '2 × 15 reps each · Protects right deltoid & rotator cuff' },
+              {
+                id: 'armor-1',
+                name: '90/90 Thoracic Rotations',
+                detail: '2 × 8 reps / side · Keep knees stacked, rotate mid-back smoothly',
+                svgKey: 'thoracic9090',
+                steps: [
+                  'Lie on your side with your bottom leg straight and your top leg bent at 90° (knee resting on the floor or a pillow).',
+                  'Extend both arms straight out in front of your chest with palms together.',
+                  'Keeping your top knee glued down, sweep your top arm up and over toward the opposite side like opening a book.',
+                  'Follow your hand with your eyes, exhale fully at the end range, and return slowly.'
+                ],
+                cue: 'If your top knee lifts off the floor, you are twisting your lower back instead of your upper back.'
+              },
+              {
+                id: 'armor-2',
+                name: 'Cat-Cow + Child’s Pose Breathing',
+                detail: '2 mins · Reset spinal stiffness with slow nasal exhales',
+                svgKey: 'catcow',
+                steps: [
+                  'Start on all fours with hands under shoulders and knees under hips.',
+                  'Inhale as you gently drop your belly and lift your chest/tailbone (Cow).',
+                  'Exhale slowly as you round your spine up toward the ceiling and tuck your pelvis (Cat).',
+                  'Finish with 45 seconds in Child’s Pose taking slow nasal breaths into your lower ribs.'
+                ],
+                cue: 'Move smoothly through each vertebra—never force a sharp pinch at either end of the range.'
+              },
+              {
+                id: 'armor-3',
+                name: 'McGill Big 3 — Bird-Dogs',
+                detail: '2 × 6 slow reps / side · 5s hold at top, completely flat lower back',
+                svgKey: 'birddog',
+                steps: [
+                  'Start on all fours with a completely flat, neutral spine and lightly braced abs.',
+                  'Smoothly extend your right arm straight forward and your left leg straight back until both are parallel to the floor.',
+                  'Hold for 5 full seconds without letting your hips tilt sideways.',
+                  'Return under control and switch sides.'
+                ],
+                cue: 'Do not kick your leg high into the air—push your heel straight back toward the wall behind you.'
+              },
+              {
+                id: 'armor-4',
+                name: 'McGill Big 3 — Side Planks',
+                detail: '2 × 25s / side · Anti-lateral-flexion armor for release',
+                svgKey: 'sideplank',
+                steps: [
+                  'Lie on your side with your elbow directly underneath your shoulder and legs stacked (or top foot slightly ahead).',
+                  'Lift your hips so your body forms a straight diagonal line from head to heels.',
+                  'Hold for 25 seconds per side with steady breathing and no hip sag.'
+                ],
+                cue: 'Squeeze your glutes and push your bottom shoulder away from your ear.'
+              },
+              {
+                id: 'armor-5',
+                name: 'McGill Big 3 — Deadbugs',
+                detail: '2 × 10 reps / side · Press lower back firmly into the floor',
+                svgKey: 'deadbug',
+                steps: [
+                  'Lie on your back with arms pointing straight up and knees bent at 90° (shins parallel to the floor).',
+                  'Press your lower back firmly into the ground so there is zero gap.',
+                  'Slowly lower your right arm overhead and straighten your left leg until both hover just above the floor.',
+                  'Return smoothly and repeat on the opposite side.'
+                ],
+                cue: 'The moment your lower back starts to arch off the floor, stop lowering your leg and bring it back up.'
+              },
+              {
+                id: 'armor-6',
+                name: 'Band Pull-Aparts',
+                detail: '2 × 15 reps · Protects right deltoid & rear-shoulder decelerators',
+                svgKey: 'bandpullapart',
+                steps: [
+                  'Stand tall holding a light resistance band at shoulder height, arms straight out in front.',
+                  'Pull the band apart by squeezing your shoulder blades together until the band touches your chest.',
+                  'Pause briefly, then return slowly with control.'
+                ],
+                cue: 'Keep your shoulders down away from your ears and avoid flaring your ribs forward.'
+              },
+              {
+                id: 'armor-7',
+                name: 'Band External Rotations',
+                detail: '2 × 15 reps / side · Rotator cuff stability for max-effort release',
+                svgKey: 'extrot',
+                steps: [
+                  'Stand sideways to a light anchored band (or hold a band in both hands) with your bowling elbow bent at 90°.',
+                  'Pin your elbow gently against your ribcage (a rolled towel helps keep it glued).',
+                  'Rotate your forearm smoothly outward away from your belly, hold 1 second, and return under control.'
+                ],
+                cue: 'Do not let your elbow drift away from your side or twist your torso to cheat.'
+              },
             ]
           }
         ]
@@ -290,17 +735,70 @@
             heading: 'Pre-Workout Bowling Block (15 min)',
             tag: 'Do First (Fresh CNS)',
             exercises: [
-              { id: 'd1-p1', name: 'Band Pull-Aparts & External Rotations', detail: '2 × 15 reps each · Warm up shoulder stabilizers' },
-              { id: 'd1-p2', name: 'Explosive Push-Ups', detail: '4 × 6 reps · Max speed off floor, full rest (60s) before heavy pressing' },
+              {
+                id: 'd1-p1',
+                name: 'Band Pull-Aparts & External Rotations',
+                detail: '2 × 15 reps each · Warm up shoulder stabilizers',
+                svgKey: 'extrot',
+                steps: [
+                  'Perform 15 controlled Band Pull-Aparts squeezing shoulder blades cleanly together.',
+                  'Follow immediately with 15 External Rotations per side with elbows pinned to your ribs.',
+                  'Rest 30 seconds and repeat for a second round before pressing.'
+                ],
+                cue: 'Treat this as joint priming—fast enough to wake up the cuff, slow enough to feel the burn.'
+              },
+              {
+                id: 'd1-p2',
+                name: 'Explosive Push-Ups',
+                detail: '4 × 6 reps · Max speed off floor, full rest (60s) before heavy pressing',
+                svgKey: 'explosivepushup',
+                steps: [
+                  'Set up in a crisp push-up position with your core and glutes braced.',
+                  'Lower your chest under control, then explode upward so your hands lift off the floor.',
+                  'Land with soft elbows and immediately absorb into the next rep.',
+                  'Rest a full 60 seconds between sets.'
+                ],
+                cue: 'Stop the set if your speed drops—this is for power output, not grinding to failure.'
+              },
             ]
           },
           {
             heading: 'Main Workout (Push)',
             tag: 'Normal Training',
             exercises: [
-              { id: 'd1-m1', name: 'Bench Press', detail: 'Normal working sets · Controlled eccentric, crisp drive' },
-              { id: 'd1-m2', name: 'Overhead Press', detail: 'Normal working sets · Keep ribs down, monitor right deltoid' },
-              { id: 'd1-m3', name: 'Weighted Dips / Push-Ups', detail: 'Normal working sets · Stop shy of grinding shoulder strain' },
+              {
+                id: 'd1-m1',
+                name: 'Bench Press',
+                detail: 'Normal working sets · Controlled eccentric, crisp drive',
+                svgKey: 'lift',
+                steps: [
+                  'Retract your shoulder blades slightly and plant your feet firmly.',
+                  'Lower the bar under control to your mid-lower chest and drive up smoothly.'
+                ],
+                cue: 'Keep wrists stacked and avoid bouncing the bar off your sternum.'
+              },
+              {
+                id: 'd1-m2',
+                name: 'Overhead Press',
+                detail: 'Normal working sets · Keep ribs down, monitor right deltoid',
+                svgKey: 'lift',
+                steps: [
+                  'Brace your abs and squeeze your glutes so your lower back does not arch.',
+                  'Press straight overhead; swap to lighter dumbbells if your right shoulder feels pinched.'
+                ],
+                cue: 'Ribs stay stacked over your pelvis—never lean back into lumbar extension.'
+              },
+              {
+                id: 'd1-m3',
+                name: 'Weighted Dips / Push-Ups',
+                detail: 'Normal working sets · Stop shy of grinding shoulder strain',
+                svgKey: 'lift',
+                steps: [
+                  'Lower smoothly with controlled depth so the front of your shoulder stays comfortable.',
+                  'Drive cleanly to lockout without shrugging your traps.'
+                ],
+                cue: 'Leave 1–2 crisp reps in the tank to keep your bowling shoulder mobile.'
+              },
             ]
           }
         ]
@@ -320,15 +818,67 @@
             heading: 'Pre-Workout Bowling Block (20 min)',
             tag: 'Do First (Fresh CNS)',
             exercises: [
-              { id: 'd2-p1', name: 'Slow-Mo Video Check', detail: '3 reps from behind (hip/shoulder alignment) + 3 reps side-on (braced front knee)' },
-              { id: 'd2-p2', name: 'Kneeling Hip-Shoulder Separation Drill', detail: '3 × 8 reps / side · Keep hips locked forward, whip upper back without arching lower back' },
-              { id: 'd2-p3', name: 'Front-Arm Pull Drill', detail: '3 × 10 reps · Pull non-bowling arm down violently to hip pocket (towel/band)' },
-              { id: 'd2-p4', name: 'Wrist & Finger Flicks', detail: '3 × 20 reps · Lying on back, pure wrist & finger snap straight up' },
+              {
+                id: 'd2-p1',
+                name: 'Slow-Mo Video Check',
+                detail: '3 reps from behind (hip/shoulder alignment) + 3 reps side-on (braced front knee)',
+                svgKey: 'videocheck',
+                steps: [
+                  'Prop your phone at waist height on a slow-motion setting (120/240fps).',
+                  'Record 3 shadow deliveries directly from behind and pause at back-foot landing.',
+                  'Check if your belt line (hips) and shoulder line point the same way (no mixed action).',
+                  'Record 3 reps side-on and pause at release to check that your front knee is straight/braced.'
+                ],
+                cue: 'Both hips and shoulders must land either front-on or side-on—never twisted against each other.'
+              },
+              {
+                id: 'd2-p2',
+                name: 'Kneeling Hip-Shoulder Separation Drill',
+                detail: '3 × 8 reps / side · Keep hips locked forward, whip upper back without arching lower back',
+                svgKey: 'kneelingsep',
+                steps: [
+                  'Kneel on your back knee with your front foot planted flat ahead.',
+                  'Lock your hips square toward the target with ribs tucked down.',
+                  'Rotate your chest and shoulders back toward your bowling side, then whip your upper body through smoothly.'
+                ],
+                cue: 'Generate the whip from your upper back (thoracic spine)—do not arch your lower back backward.'
+              },
+              {
+                id: 'd2-p3',
+                name: 'Front-Arm Pull Drill',
+                detail: '3 × 10 reps · Pull non-bowling arm down violently to hip pocket (towel/band)',
+                svgKey: 'frontarmpull',
+                steps: [
+                  'Stand in your delivery position holding a rolled-up towel or light band in your non-bowling hand.',
+                  'Raise your front arm upward toward your target line.',
+                  'Pull your front elbow violently straight down toward your hip pocket as your bowling arm comes over.'
+                ],
+                cue: 'A fast, tucked front arm accelerates your bowling shoulder and keeps you aligned.'
+              },
+              {
+                id: 'd2-p4',
+                name: 'Wrist & Finger Flicks',
+                detail: '3 × 20 reps · Lying on back, pure wrist & finger snap straight up',
+                svgKey: 'wristflick',
+                steps: [
+                  'Lie flat on your back holding a cricket or tennis ball directly above your face/shoulder.',
+                  'Keep your elbow mostly still and flick the ball straight up using pure wrist snap and finger roll.',
+                  'Catch the ball cleanly and repeat smoothly for 20 crisp snaps.'
+                ],
+                cue: 'Roll the ball cleanly off the fingertips for late skid and the final 3–5 km/h.'
+              },
               {
                 id: 'd2-p5',
                 name: 'Progressive Shadow Bowling',
                 detailWeek12: '18 reps total: 6 @ 60%, 6 @ 80%, 6 @ 100% effort (walk back, 30s rest)',
-                detailWeek34: '22 reps total: 6 @ 60%, 6 @ 80%, 10 @ 100% effort (2 sets of 5, 30s rest)'
+                detailWeek34: '22 reps total: 6 @ 60%, 6 @ 80%, 10 @ 100% effort (2 sets of 5, 30s rest)',
+                svgKey: 'shadowbowl',
+                steps: [
+                  'Warm up with 6 smooth shadow deliveries at 60% effort focusing on rhythm.',
+                  'Perform 6 deliveries at 80% effort focusing on the front-arm pull and braced front leg.',
+                  'Finish with your max-effort reps (6 in Week 1–2; 2×5 in Week 3–4) walking back for 30s between balls.'
+                ],
+                cue: 'Drive your chest toward the target over a straight front knee—never collapse sideways.'
               },
             ]
           },
@@ -336,9 +886,39 @@
             heading: 'Main Workout (Pull)',
             tag: 'Do After Bowling',
             exercises: [
-              { id: 'd2-m1', name: 'Weighted Pull-Ups', detail: 'Normal working sets · Builds lat whip for bowling speed' },
-              { id: 'd2-m2', name: 'Rows', detail: 'Normal working sets · Strong mid-back posture' },
-              { id: 'd2-m3', name: 'Rear Delts', detail: 'Normal working sets · Deceleration armor for follow-through' },
+              {
+                id: 'd2-m1',
+                name: 'Weighted Pull-Ups',
+                detail: 'Normal working sets · Builds lat whip for bowling speed',
+                svgKey: 'lift',
+                steps: [
+                  'Pull your chest smoothly toward the bar with full shoulder control at the bottom.',
+                  'Focus on explosive upward speed and controlled lowering.'
+                ],
+                cue: 'Drive elbows straight down to your ribs—directly mimics the front-arm pull.'
+              },
+              {
+                id: 'd2-m2',
+                name: 'Rows',
+                detail: 'Normal working sets · Strong mid-back posture',
+                svgKey: 'lift',
+                steps: [
+                  'Brace your core and pull with your elbows tight to your torso.',
+                  'Hold a 1-second squeeze between your shoulder blades at the top.'
+                ],
+                cue: 'Zero lower-back swinging—keep your torso angle locked.'
+              },
+              {
+                id: 'd2-m3',
+                name: 'Rear Delts',
+                detail: 'Normal working sets · Deceleration armor for follow-through',
+                svgKey: 'lift',
+                steps: [
+                  'Perform face pulls or rear-delt flyes with light-to-moderate weight and high control.',
+                  'Keep shoulders down away from your ears throughout.'
+                ],
+                cue: 'Strong rear delts safely brake your bowling arm after release.'
+              },
             ]
           }
         ]
@@ -358,23 +938,82 @@
             heading: 'Pre-Workout Bowling Block (20 min)',
             tag: 'Do First (Fresh CNS)',
             exercises: [
-              { id: 'd3-p1', name: 'Pogo Hops', detail: '3 × 20 reps · Stiff ankles, fast bounce off balls of feet' },
+              {
+                id: 'd3-p1',
+                name: 'Pogo Hops',
+                detail: '3 × 20 reps · Stiff ankles, fast bounce off balls of feet',
+                svgKey: 'pogo',
+                steps: [
+                  'Stand tall with hands on your hips or loose at your sides.',
+                  'Perform quick, continuous hops straight up and down using almost purely your ankles and calves.',
+                  'Pull your toes slightly up toward your shins mid-air and bounce right off the balls of your feet.'
+                ],
+                cue: 'Think "floor is lava"—keep knees mostly straight and minimize ground contact time.'
+              },
               {
                 id: 'd3-p2',
                 name: 'Broad Jumps',
                 detailWeek12: '4 × 4 reps · Explode forward, stick landing 2s (60–90s rest)',
-                detailWeek34: '5 × 4 reps (+1 peak set) · Explode forward, stick landing 2s (60–90s rest)'
+                detailWeek34: '5 × 4 reps (+1 peak set) · Explode forward, stick landing 2s (60–90s rest)',
+                svgKey: 'broadjump',
+                steps: [
+                  'Start in an athletic half-squat stance with your arms swung back.',
+                  'Explode forward by driving hips, knees, and ankles open while violently swinging your arms forward.',
+                  'Land softly on both feet with hips back and stick the landing for 2 seconds before resetting.'
+                ],
+                cue: 'Take full 60–90s rest between sets—every jump must be maximum distance.'
               },
-              { id: 'd3-p3', name: 'Bulgarian Split Squats (Explosive)', detail: '3 × 6 reps / leg · Fast concentric drive, controlled lowering' },
-              { id: 'd3-p4', name: 'Single-Leg Glute Bridges', detail: '3 × 10 reps / leg · Pause 2 seconds at the top' },
+              {
+                id: 'd3-p3',
+                name: 'Bulgarian Split Squats (Explosive)',
+                detail: '3 × 6 reps / leg · Fast concentric drive, controlled lowering',
+                svgKey: 'bulgarian',
+                steps: [
+                  'Stand 2 feet in front of a sturdy bench or chair and rest the top of your back foot on it.',
+                  'Lower your back knee straight down under control until your front thigh is roughly parallel to the floor.',
+                  'Drive straight up through your front foot as fast and explosively as possible.'
+                ],
+                cue: 'Keep 80–90% of your weight on your front leg to train front-knee bracing.'
+              },
+              {
+                id: 'd3-p4',
+                name: 'Single-Leg Glute Bridges',
+                detail: '3 × 10 reps / leg · Pause 2 seconds at the top',
+                svgKey: 'glutebridge',
+                steps: [
+                  'Lie on your back with knees bent and feet flat on the floor.',
+                  'Lift one knee toward your chest (or extend it straight) and drive through your planted heel.',
+                  'Squeeze your glute hard for 2 seconds at the top, then lower slowly.'
+                ],
+                cue: 'Stop when hips form a straight line—do not over-arch your lower back.'
+              },
             ]
           },
           {
             heading: 'Main Workout (Legs)',
             tag: 'Reduced Heavy Volume',
             exercises: [
-              { id: 'd3-m1', name: 'Squats / Hinge', detail: 'Drop 1–2 heavy sets if lower back feels compressed' },
-              { id: 'd3-m2', name: 'Lower-Body Strength Accessories', detail: 'Normal working sets · Crisp quality reps' },
+              {
+                id: 'd3-m1',
+                name: 'Squats / Hinge',
+                detail: 'Drop 1–2 heavy sets if lower back feels compressed',
+                svgKey: 'lift',
+                steps: [
+                  'Brace your core 360° before every rep and keep loads crisp and fast.',
+                  'Trim 1–2 heavy working sets so your lumbar spine recovers for Day 4 sprints.'
+                ],
+                cue: 'Explosive bar speed beats grinding out fatigued lower-back reps.'
+              },
+              {
+                id: 'd3-m2',
+                name: 'Lower-Body Strength Accessories',
+                detail: 'Normal working sets · Crisp quality reps',
+                svgKey: 'lift',
+                steps: [
+                  'Focus on calves, hamstrings, or light unilateral work to support landing stiffness.'
+                ],
+                cue: 'Keep every rep controlled with full range of motion.'
+              },
             ]
           }
         ]
@@ -398,18 +1037,65 @@
                 id: 'd4-p1',
                 name: 'Depth Drops to Broad Jump',
                 detailWeek12: '3 × 5 reps · Low sturdy step, minimal ground contact, explode forward',
-                detailWeek34: '4 × 5 reps (+1 peak set) · Low sturdy step, minimal ground contact, explode forward'
+                detailWeek34: '4 × 5 reps (+1 peak set) · Low sturdy step, minimal ground contact, explode forward',
+                svgKey: 'depthdrop',
+                steps: [
+                  'Stand on a low, sturdy step (12–18 inches) and step off—do not jump off.',
+                  'Land lightly on the balls of both feet with slightly bent knees.',
+                  'Immediately explode forward into a maximum broad jump with the shortest ground contact possible.'
+                ],
+                cue: 'If you stick or sink into a deep squat on landing, the step is too high.'
               },
-              { id: 'd4-p2', name: 'Single-Leg Lateral Bounds', detail: '3 × 6 reps / leg · Stick each landing cleanly for 1s' },
-              { id: 'd4-p3', name: '15m Sprints (Accelerations)', detail: '4–6 × 15m at 90–95% effort · Full walk-back recovery (60–90s)' },
+              {
+                id: 'd4-p2',
+                name: 'Single-Leg Lateral Bounds',
+                detail: '3 × 6 reps / leg · Stick each landing cleanly for 1s',
+                svgKey: 'lateralbound',
+                steps: [
+                  'Stand on your right leg with a slight knee bend.',
+                  'Push off sideways to land cleanly on your left leg, bending hip and knee softly to absorb impact.',
+                  'Hold the landing completely still for 1 second, then bound back to your right leg.'
+                ],
+                cue: 'Stick the landing without wobbling or letting your knee cave inward.'
+              },
+              {
+                id: 'd4-p3',
+                name: '15-Meter Accelerations',
+                detail: '4–6 × 15m at 90–95% effort · Full walk-back recovery (60–90s)',
+                svgKey: 'sprint15',
+                steps: [
+                  'Mark out a flat, safe 15-meter lane (driveway, quiet street, or yard).',
+                  'Start from a staggered Athletic stance and accelerate smoothly to 90–95% speed over 15m.',
+                  'Walk all the way back slowly and rest 60–90 seconds so every sprint stays sharp.'
+                ],
+                cue: 'Drive your knees high and pump your arms straight forward and back.'
+              },
             ]
           },
           {
             heading: 'Main Workout (Calisthenics / Arms)',
             tag: 'Keep Lighter',
             exercises: [
-              { id: 'd4-m1', name: 'Lighter Weighted Dips / Pull-Ups', detail: 'Clean, snappy reps · Avoid grinding fatigue' },
-              { id: 'd4-m2', name: 'Biceps & Triceps Work', detail: 'Normal pump work · Low systemic fatigue' },
+              {
+                id: 'd4-m1',
+                name: 'Lighter Weighted Dips / Pull-Ups',
+                detail: 'Clean, snappy reps · Avoid grinding fatigue',
+                svgKey: 'lift',
+                steps: [
+                  'Use slightly lighter load or bodyweight with crisp tempo and full control.'
+                ],
+                cue: 'Keep systemic fatigue low so your legs rebound from sprints.'
+              },
+              {
+                id: 'd4-m2',
+                name: 'Biceps & Triceps Work',
+                detail: 'Normal pump work · Low systemic fatigue',
+                svgKey: 'lift',
+                steps: [
+                  'Perform your favorite curls and extensions cleanly with zero lower-back momentum.'
+                ],
+                cue: 'Keep elbows stable and focus on pure arm tension.'
+              },
             ]
           }
         ]
@@ -428,17 +1114,66 @@
             heading: 'Spine Armor Only (10 min)',
             tag: 'Anti-Rotation Focus',
             exercises: [
-              { id: 'd5-p1', name: '90/90 Thoracic Rotations & Cat-Cow', detail: '2 mins · Gentle upper-back and hip decompression' },
-              { id: 'd5-p2', name: 'McGill Big 3', detail: 'Bird-Dogs (2×6/side), Side Planks (2×25s/side), Deadbugs (2×10/side)' },
-              { id: 'd5-p3', name: 'Pallof Press (Band / Door-Anchored)', detail: '3 × 12 reps / side · Strong anti-rotation lumbar brace' },
+              {
+                id: 'd5-p1',
+                name: '90/90 Thoracic Rotations & Cat-Cow',
+                detail: '2 mins · Gentle upper-back and hip decompression',
+                svgKey: 'thoracic9090',
+                steps: [
+                  'Spend 1 minute opening your upper back with 90/90 rotations on each side.',
+                  'Follow with 1 minute of slow Cat-Cow nasal breathing.'
+                ],
+                cue: 'Zero forcing—pure blood flow and spinal decompression.'
+              },
+              {
+                id: 'd5-p2',
+                name: 'McGill Big 3',
+                detail: 'Bird-Dogs (2×6/side), Side Planks (2×25s/side), Deadbugs (2×10/side)',
+                svgKey: 'birddog',
+                steps: [
+                  'Complete 2 clean rounds of Bird-Dogs (5s hold), Side Planks (25s/side), and slow Deadbugs.',
+                  'Prioritize crisp breathing behind a braced torso.'
+                ],
+                cue: 'Keep your lower back completely neutral—never let hips sag or arch.'
+              },
+              {
+                id: 'd5-p3',
+                name: 'Pallof Press (Band / Door-Anchored)',
+                detail: '3 × 12 reps / side · Strong anti-rotation lumbar brace',
+                svgKey: 'pallof',
+                steps: [
+                  'Anchor a resistance band at chest height to a door or sturdy post.',
+                  'Stand sideways, hold the band at your chest with both hands, and step out for tension.',
+                  'Press your hands straight out, hold for 2 seconds resisting the twist, and return to your chest.'
+                ],
+                cue: 'Your hips and shoulders must stay completely frozen facing straight ahead.'
+              },
             ]
           },
           {
             heading: 'Optional Workout',
             tag: 'As Felt',
             exercises: [
-              { id: 'd5-m1', name: 'Biceps, Triceps & Light Calisthenics', detail: 'Optional low-fatigue session' },
-              { id: 'd5-m2', name: '10K Run / Active Recovery', detail: 'Keep pace conversational if legs feel heavy from Day 3/4' },
+              {
+                id: 'd5-m1',
+                name: 'Biceps, Triceps & Light Calisthenics',
+                detail: 'Optional low-fatigue session',
+                svgKey: 'lift',
+                steps: [
+                  'Keep the session fun, light, and pump-focused if you feel energized.'
+                ],
+                cue: 'Skip if your body asks for full rest.'
+              },
+              {
+                id: 'd5-m2',
+                name: '10K Run / Active Recovery',
+                detail: 'Keep pace conversational if legs feel heavy from Day 3/4',
+                svgKey: 'sprint15',
+                steps: [
+                  'Settle into an easy, conversational aerobic rhythm—no hard sprints.'
+                ],
+                cue: 'If legs feel sluggish from plyos, cut distance short or walk.'
+              },
             ]
           }
         ]
@@ -452,11 +1187,11 @@
     const STORAGE_KEY_WEEK = 'bowling_plan_week_v1';
 
     let state = {
-      activeWeek: localStorage.getItem(STORAGE_KEY_WEEK) || 'week12', // 'week12' | 'week34'
-      activeDayId: 'day2', // default to Day 2 or Armor? Let's default to Daily Armor or Day 1
+      activeWeek: localStorage.getItem(STORAGE_KEY_WEEK) || 'week12',
+      activeDayId: 'armor',
       checked: {},
+      openGuides: {} // tracks which exercise "How to do it" panels are expanded
     };
-    state.activeDayId = 'armor';
 
     try {
       const saved = JSON.parse(localStorage.getItem(STORAGE_KEY_CHECKS) || '{}');
@@ -474,7 +1209,6 @@
       }
     }
 
-    // Collect all exercise IDs for global weekly progress
     function getAllExerciseIds() {
       const ids = [];
       PLAN_DAYS.forEach(day => {
@@ -575,6 +1309,7 @@
       const sectionsHtml = day.sections.map(section => {
         const exercisesHtml = section.exercises.map(ex => {
           const isChecked = !!state.checked[ex.id];
+          const isOpen = !!state.openGuides[ex.id];
           const detailText =
             state.activeWeek === 'week34' && ex.detailWeek34
               ? ex.detailWeek34
@@ -583,28 +1318,78 @@
               : ex.detail;
 
           const isPeakUpdated = state.activeWeek === 'week34' && !!ex.detailWeek34;
+          const svgMarkup = SVG_GUIDES[ex.svgKey] || SVG_GUIDES.lift;
+          const stepsHtml = (ex.steps || []).map((step, idx) => `
+            <li class="flex items-start gap-2.5 text-xs sm:text-sm text-slate-300 leading-relaxed">
+              <span class="mt-0.5 w-5 h-5 rounded-full bg-slate-800 border border-slate-700 text-emerald-400 text-[11px] font-bold flex items-center justify-center shrink-0">${idx + 1}</span>
+              <span>${step}</span>
+            </li>
+          `).join('');
 
           return `
-            <label class="exercise-row flex items-start gap-3.5 p-3.5 sm:p-4 rounded-xl bg-slate-950/60 border border-slate-800/90 hover:border-slate-700 cursor-pointer transition-all select-none">
-              <input
-                type="checkbox"
-                class="sr-only"
-                data-ex-id="${ex.id}"
-                ${isChecked ? 'checked' : ''}
-              />
-              <span class="check-box mt-0.5 w-5 h-5 rounded-md border-2 border-slate-600 bg-slate-900 flex items-center justify-center shrink-0 transition-all">
-                <svg class="w-3.5 h-3.5 text-slate-950 opacity-0 scale-75 transition-all" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
-                </svg>
-              </span>
-              <div class="exercise-content flex-1 min-w-0">
-                <div class="flex flex-wrap items-center gap-2">
-                  <span class="exercise-title text-sm sm:text-[15px] font-semibold text-white transition-colors">${ex.name}</span>
-                  ${isPeakUpdated ? '<span class="text-[10px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/30">Peak Vol</span>' : ''}
-                </div>
-                <p class="exercise-detail text-xs sm:text-sm text-slate-400 mt-0.5 leading-relaxed transition-colors">${detailText}</p>
+            <div class="rounded-xl bg-slate-950/60 border border-slate-800/90 hover:border-slate-700 transition-colors overflow-hidden">
+              <div class="flex items-start justify-between gap-2 p-3.5 sm:p-4">
+                <!-- Left: Checkbox + Title/Detail -->
+                <label class="exercise-row flex items-start gap-3.5 flex-1 min-w-0 cursor-pointer select-none">
+                  <input
+                    type="checkbox"
+                    class="sr-only"
+                    data-ex-id="${ex.id}"
+                    ${isChecked ? 'checked' : ''}
+                  />
+                  <span class="check-box mt-0.5 w-5 h-5 rounded-md border-2 border-slate-600 bg-slate-900 flex items-center justify-center shrink-0 transition-all">
+                    <svg class="w-3.5 h-3.5 text-slate-950 opacity-0 scale-75 transition-all" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+                    </svg>
+                  </span>
+                  <div class="exercise-content flex-1 min-w-0">
+                    <div class="flex flex-wrap items-center gap-2">
+                      <span class="exercise-title text-sm sm:text-[15px] font-semibold text-white transition-colors">${ex.name}</span>
+                      ${isPeakUpdated ? '<span class="text-[10px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/30">Peak Vol</span>' : ''}
+                    </div>
+                    <p class="exercise-detail text-xs sm:text-sm text-slate-400 mt-0.5 leading-relaxed transition-colors">${detailText}</p>
+                  </div>
+                </label>
+
+                <!-- Right: Expandable "How to do it" Toggle -->
+                <button
+                  type="button"
+                  data-guide-toggle="${ex.id}"
+                  class="guide-toggle-btn shrink-0 inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-medium border transition-all ${isOpen ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30' : 'bg-slate-900 text-slate-400 border-slate-700/80 hover:text-white hover:border-slate-600'}"
+                  aria-expanded="${isOpen}"
+                  title="Show step-by-step form guide and diagram"
+                >
+                  <span class="hidden sm:inline">How to do it</span>
+                  <span class="sm:hidden">Form</span>
+                  <svg class="w-3.5 h-3.5 transition-transform duration-200 ${isOpen ? 'rotate-180' : ''}" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+                  </svg>
+                </button>
               </div>
-            </label>
+
+              <!-- Collapsible Guide Panel -->
+              <div class="guide-panel ${isOpen ? 'open' : ''}" id="guide-${ex.id}">
+                <div class="guide-inner">
+                  <div class="px-3.5 sm:px-4 pb-4 pt-3 border-t border-slate-800/80 bg-slate-900/50">
+                    <div class="grid grid-cols-1 md:grid-cols-12 gap-4 items-center">
+                      <!-- Inline SVG Diagram -->
+                      <div class="md:col-span-5 bg-slate-950/90 border border-slate-800 rounded-xl p-2.5 flex items-center justify-center">
+                        ${svgMarkup}
+                      </div>
+                      <!-- Step-by-step & Key Cue -->
+                      <div class="md:col-span-7 space-y-3">
+                        <ol class="space-y-2">
+                          ${stepsHtml}
+                        </ol>
+                        <div class="rounded-xl bg-amber-500/10 border border-amber-500/25 px-3 py-2 text-xs text-amber-200 leading-relaxed">
+                          <span class="font-bold uppercase tracking-wider text-amber-400 mr-1">Key Cue:</span>${ex.cue}
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
           `;
         }).join('');
 
@@ -614,7 +1399,7 @@
               <h3 class="text-xs sm:text-sm font-bold uppercase tracking-wider text-slate-300">${section.heading}</h3>
               <span class="text-[11px] font-medium text-slate-400 bg-slate-800/80 px-2.5 py-0.5 rounded-full border border-slate-700/80">${section.tag}</span>
             </div>
-            <div class="space-y-2">
+            <div class="space-y-2.5">
               ${exercisesHtml}
             </div>
           </div>
@@ -655,6 +1440,27 @@
           saveState();
           updateProgressBar();
           renderDayTabs();
+        });
+      });
+
+      // Bind "How to do it" accordion toggles
+      container.querySelectorAll('.guide-toggle-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const id = btn.dataset.guideToggle;
+          const panel = document.getElementById(`guide-${id}`);
+          const chevron = btn.querySelector('svg');
+          const willOpen = !state.openGuides[id];
+          state.openGuides[id] = willOpen;
+
+          panel.classList.toggle('open', willOpen);
+          btn.setAttribute('aria-expanded', String(willOpen));
+          chevron.classList.toggle('rotate-180', willOpen);
+
+          if (willOpen) {
+            btn.className = 'guide-toggle-btn shrink-0 inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-medium border transition-all bg-emerald-500/15 text-emerald-300 border-emerald-500/30';
+          } else {
+            btn.className = 'guide-toggle-btn shrink-0 inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-medium border transition-all bg-slate-900 text-slate-400 border-slate-700/80 hover:text-white hover:border-slate-600';
+          }
         });
       });
     }
